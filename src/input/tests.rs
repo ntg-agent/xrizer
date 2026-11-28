@@ -1931,13 +1931,18 @@ fn update_action_state_bad_params() {
         ..Default::default()
     };
 
-    for wrong_size in [0, size - 1, size + 1] {
+    for wrong_size in [size - 1, size + 1] {
         assert_eq!(
             f.input.UpdateActionState(&mut active, wrong_size, 1),
             vr::EVRInputError::InvalidParam,
             "size {wrong_size}"
         );
     }
+    // a zero size is treated like no sets to activate (portal 2 ce)
+    assert_eq!(
+        f.input.UpdateActionState(&mut active, 0, 1),
+        vr::EVRInputError::NoActiveActionSet
+    );
     // a count without an array
     assert_eq!(
         f.input.UpdateActionState(std::ptr::null_mut(), size, 1),
